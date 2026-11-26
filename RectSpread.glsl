@@ -30,7 +30,6 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
     edge = abs(1.0-edge);
     value = smoothstep( edge-0.05, edge, 0.95*value);
     
-    
     value += squareDist*.1;
     //fragColor = vec4(value);
     fragColor = mix(vec4(1.0,1.0,1.0,1.0),vec4(0.5,0.75,1.0,1.0), value);

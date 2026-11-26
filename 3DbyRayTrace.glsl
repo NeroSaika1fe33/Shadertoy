@@ -83,7 +83,7 @@ if(t.x > 0.0)
         
         // 4. 做出发光线框效果
         // 0.01 是线条的物理宽度
-        float borderLine = smoothstep(0.01, 0.0, edgeDist);
+        float borderLine = smoothstep(0.1, 0.0, edgeDist);
         
         // 基础光照颜色
         vec3 lightDir = normalize(vec3(0.5, 1.0, 0.5));
@@ -91,7 +91,7 @@ if(t.x > 0.0)
         vec3 cubeColor = vec3(0.05, 0.1, 0.9) * (diff + 0.2);
         
         // 混合：给边框涂上亮青色（Neon Cyan）
-        vec3 edgeColor = vec3(0.0, 1.0, 0.8);
+        vec3 edgeColor = vec3(0.0, 0.0, 0.8);
         col = mix(cubeColor, edgeColor, borderLine);
     }
     fragColor = vec4(col, 1.0);
