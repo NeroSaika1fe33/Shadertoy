@@ -46,19 +46,19 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
     // vertex phase
     vec2 p2d[8];
     for(int i = 0; i < 8; i++) {
-        // 世界变换 (旋转)
+        // ワールド変換（回転）
         vec3 v = rot * vertex[i];
         
-        // 视口变换：将物体推到摄像机前方 (Z轴负方向或正方向，这里选择将物体放在 Z = -camDist 处)
+        // ビュー変換：物体をカメラ前方の Z = -camDist に移動する
         float z = v.z - camDist; 
         
-        // 核心透视除法：X' = X / Z, Y' = Y / Z
-        // Z 越深（负得越多），除出来的坐标越小，形成“近大远小”
+        // 透視除算：投影座標 = v.xy / (-z) * fov
+        // Z が負方向に遠ざかるほど投影座標が小さくなり、遠近感が生まれる
         p2d[i] = (v.xy / (-z)) * fov; 
     }
 
-    // 5. 光栅化阶段：定义立方体的 12 条棱，并画线
-    // 每一个数字代表顶点数组 vertex 的索引
+    // 5. ラスタライズ：立方体の 12 本の稜線を定義して描画する
+    // 各数値は vertex 配列の頂点インデックスを表す
     int lines[24] = int[](
         0,1, 1,3, 3,2, 2,0, 
         4,5, 5,7, 7,6, 6,4, 
@@ -69,7 +69,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
     for(int i = 0; i < 24; i += 2) {
         int i1 = lines[i];
         int i2 = lines[i+1];
-        // 计算当前像素到该棱投影线段的距离
+        // 現在のピクセルから、投影された稜線の線分までの距離を求める
         float d = dfLine(p, p2d[i1], p2d[i2]);
         minD = min(minD, d);
     }

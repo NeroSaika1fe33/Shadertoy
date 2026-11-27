@@ -8,13 +8,13 @@ void mainImage(out vec4 fragColor,in vec2 fragCoord)
     if(d<radius)
     {
         float z = sqrt(radius*radius-d*d);
-        //法线
+        // 法線
         vec3 n=normalize(vec3(uv,z));
-        //指向光源的向量
+        // 光源へ向かうベクトル
         vec3 l=normalize(vec3(sin(iTime),1.0,cos(iTime)));
-        //指向相机的向量
+        // カメラへ向かうベクトル
         vec3 v=normalize(vec3(0.0,0.0,1.0));
-        //半程向量
+        // ハーフベクトル
         vec3 h=normalize(l+v);
         vec3 amb=vec3(0.3,0.0,0.0);
         float diff=max(dot(n,l),0.0);
@@ -25,7 +25,7 @@ void mainImage(out vec4 fragColor,in vec2 fragCoord)
         }
         color=amb+spec+diffcol*texture(iChannel0,(n.xy*0.4+0.5)).rgb;
     }
-    //伽马校正 +(uv*0.9+vec2(0.55,0.48))
+    // ガンマ補正 +(uv*0.9+vec2(0.55,0.48))
     color = pow(color, vec3(1.0/2.2));
     fragColor=vec4(color,1.0);
 }

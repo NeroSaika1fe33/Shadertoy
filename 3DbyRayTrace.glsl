@@ -43,13 +43,13 @@ mat3 move(vec3 d)
 
 void mainImage( out vec4 fragColor, in vec2 fragCoord )
 {
-    // 1. 标准像素坐标归一化 (-0.5 到 0.5)
+    // 1. ピクセル座標を画面中心基準で正規化し、アスペクト比を補正する
     vec2 p = (fragCoord - 0.5 * iResolution.xy) / iResolution.y;
     vec3 col = vec3(1.); 
 
-    // 2. 设置光线追踪相机 (Raycasting Setup)
-    vec3 ro = vec3(0.0, 0.0, 3.0);            // 相机放在 Z = 9 的位置
-    vec3 rd = normalize(vec3(p, -1.0));       // 光线向屏幕内 (-Z) 射出
+    // 2. レイキャスティング用のカメラを設定する
+    vec3 ro = vec3(0.0, 0.0, 3.0);            // カメラの初期位置を Z = 3 に設定する
+    vec3 rd = normalize(vec3(p, -1.0));       // 画面の奥（-Z 方向）へレイを飛ばす
 
     vec2 t= vec2(0.);
     vec3 normal;
@@ -65,32 +65,32 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
 
 if(t.x > 0.0) 
     {
-        // 1. 计算出光线在 3D 空间中撞击到立方体表面的“精准三维坐标”
+        // 1. レイと立方体表面の交点を 3D 座標で求める
         vec3 hitPos = ro + rd * t.x;
         
-        // 2. 计算碰撞点到盒子边界的相对距离
-        // boxSize 是 vec3(0.4)
+        // 2. 交点からボックス境界までの相対距離を求める
+        // boxSize は vec3(0.4)
         vec3 dToEdge = abs(vec3(0.4, 0.4, 0.4) - abs(hitPos));
         
-        // 3. 如果某两个轴都非常靠近边界，说明在棱边上
-        // 我们通过对距离进行排序或筛选来找出“棱”
+        // 3. 2 軸の境界に同時に近い点を稜線として扱う
+        // 各軸の境界までの距離を組み合わせ、稜線を検出する
         float min1 = min(dToEdge.x, dToEdge.y);
         float min2 = min(dToEdge.y, dToEdge.z);
         float min3 = min(dToEdge.z, dToEdge.x);
         
-        // 边缘检测值：取最靠近两条轴边界的交集
+        // エッジ検出値：2 軸の境界に近い領域の共通部分を求める
         float edgeDist = max(min1, max(min2, min3));
         
-        // 4. 做出发光线框效果
-        // 0.01 是线条的物理宽度
+        // 4. 発光するワイヤーフレームを描画する
+        // 0.1 は稜線をぼかす距離の範囲
         float borderLine = smoothstep(0.1, 0.0, edgeDist);
         
-        // 基础光照颜色
+        // 基本のライティング色
         vec3 lightDir = normalize(vec3(0.5, 1.0, 0.5));
         float diff = max(dot(normal, lightDir), 0.0);
         vec3 cubeColor = vec3(0.05, 0.1, 0.9) * (diff + 0.2);
         
-        // 混合：给边框涂上亮青色（Neon Cyan）
+        // 合成：稜線を青色で着色する
         vec3 edgeColor = vec3(0.0, 0.0, 0.8);
         col = mix(cubeColor, edgeColor, borderLine);
     }

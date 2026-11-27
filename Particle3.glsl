@@ -6,42 +6,42 @@ float hash12(vec2 p) {
 
 void mainImage( out vec4 fragColor, in vec2 fragCoord )
 {
-    // 归一化坐标，中心为(0,0)
+    // 座標を正規化し、画面中心を (0,0) にする
     vec2 uv = (fragCoord - 0.5 * iResolution.xy) / iResolution.y;
     vec3 finalCol = vec3(0.0);
 
-    // 绘制 64 个粒子
+    // 64 個のパーティクルを描画する
     for(float i=0.0; i<64.0; i++) {
-        // 1. 为每个粒子生成唯一的随机 ID (Hash)
-        // 我们利用循环索引 i 来生成不同的随机数
+        // 1. 各パーティクル固有の乱数 ID をハッシュで生成する
+        // ループのインデックス i を使って異なる乱数を得る
         float id = hash12(vec2(i, 123.456));
         float id2 = hash12(vec2(i, 456.789));
 
-        // 2. 赋予每个粒子不同的 $P_0$ 移动路径
-        // 初始位置随机化 (-1 到 1)
+        // 2. 各パーティクルに異なる P0 の移動経路を与える
+        // 初期位置を -1 ～ 1 の範囲でランダム化する
         vec2 origin = vec2(id, id2) * 2.0 - 1.0;
         
-        // 移动速度和方向随机化
+        // 移動速度と方向をランダム化する
         vec2 dir = vec2(cos(id * 6.28), sin(id * 6.28));
         float speed = 0.1 + id2 * 0.2;
         
-        // 核心：随时间变化的 P0
-        // 使用 fract(iTime) 让粒子在 0-5 秒内循环运动
+        // 時間に応じて P0 を移動させる
+        // fract で時間を折り返し、0 ～ 5 秒の周期で移動を繰り返す
         float t = fract(iTime * 0.2 + id); 
         vec2 p0 = origin + dir * t * speed;
 
-        // 3. 计算当前像素到这个移动点 p0 的距离场
+        // 3. 現在のピクセルから移動点 p0 までの距離場を求める
         float d = length(uv - p0);
 
-        // 4. 计算粒子亮度 (利用你之前掌握的衰减公式)
-        // 添加呼吸闪烁效果：smoothstep 让粒子在出生和消失时淡入淡出
+        // 4. 減衰式を使ってパーティクルの明るさを求める
+        // smoothstep で出現時と消滅時にフェードさせ、明滅を表現する
         float fadeInOut = smoothstep(0.0, 0.2, t) * smoothstep(1.0, 0.8, t);
         float spark = (0.002 / d) * fadeInOut;
 
-        // 5. 颜色分配：每个粒子颜色微调
+        // 5. パーティクルごとに色を少し変える
         vec3 col = vec3(0.5 + 0.5 * sin(id * 6.28), 0.4, 1.0);
         
-        // 6. 累加到最终画布 (叠加发光)
+        // 6. 発光色を加算して最終画面に合成する
         finalCol += col * spark;
     }
 

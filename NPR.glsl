@@ -8,13 +8,13 @@ void mainImage(out vec4 fragColor,in vec2 fragCoord)
     if(d<radius)
     {
         float z =sqrt(radius*radius-d*d);
-        //法线
+        // 法線
         vec3 n=normalize(vec3(uv,z));
-        //指向光源的向量
+        // 光源へ向かうベクトル
         vec3 l=normalize(vec3(sin(iTime),0.5,0.5));
-        //指向相机的向量
+        // カメラへ向かうベクトル
         vec3 v=normalize(vec3(0.0,0.0,1.0));
-        //半程向量
+        // ハーフベクトル
         vec3 h=normalize(l+v);
 
         vec3 amb=vec3(0.0,0.1,0.15);

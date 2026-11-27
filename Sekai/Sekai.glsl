@@ -1,47 +1,47 @@
-// 模拟 Unity 中的 Properties
-// iChannel0: Main Texture (暗面贴图)
-// iChannel1: Light Texture (亮面贴图)
+// Unity の Properties に相当する設定
+// iChannel0: Main Texture（暗部のテクスチャ）
+// iChannel1: Light Texture（明部のテクスチャ）
 
-// 自定义配置 (对应 Unity 的 _LightVector 和 _Color)
+// カスタム設定（Unity の _LightVector と _Color に対応）
 #define LIGHT_VECTOR normalize(vec3(1.0, 1.0, 0.0))
 #define TINT_COLOR vec4(1.0, 1.0, 1.0, 1.0)
 
-// 获取球体的法线 (用于模拟 Mesh Normal)
+// 球体の法線を求める（メッシュ法線の代用）
 vec3 getNormal(vec2 uv) {
-    float r = 0.8; // 球体半径
-    vec2 p = uv * 2.0 - 1.0; // 将 UV 映射到 -1 到 1
+    float r = 0.8; // 球体の半径
+    vec2 p = uv * 2.0 - 1.0; // UV を -1 ～ 1 に変換する
     float z2 = r * r - dot(p, p);
     
-    if (z2 < 0.0) return vec3(0.0); // 背景部分
+    if (z2 < 0.0) return vec3(0.0); // 背景領域
     return normalize(vec3(p, sqrt(z2)));
 }
 
 void mainImage( out vec4 fragColor, in vec2 fragCoord )
 {
-    // 归一化坐标 (0 到 1)
+    // 座標を 0 ～ 1 に正規化する
     vec2 uv = fragCoord / iResolution.xy;
     
-    // 1. 计算法线 (模拟 Unity 的 v.normal)
+    // 1. 法線を求める（Unity の v.normal に相当）
     vec3 normal = getNormal(uv);
     
-    // 如果不在球体范围内，渲染背景色
+    // 球体の範囲外では背景色を描画する
     if (length(normal) < 0.1) {
         fragColor = vec4(0.1, 0.1, 0.1, 1.0);
         return;
     }
 
-    // 2. 计算光照强度 (对应 Unity 的 lightRate)
+    // 2. 光の強度を求める（Unity の lightRate に対応）
     // lightRate = saturate(dot(normal, lightDirection))
     float lightRate = clamp(dot(normal, LIGHT_VECTOR), 0.0, 1.0);
     
-    // 3. 采样贴图 (对应 Unity 的 tex2D)
+    // 3. テクスチャをサンプリングする（Unity の tex2D に対応）
     vec4 mainColor = texture(iChannel0, uv);
-    vec4 lightColor = vec4(1.0,0.2,0.5,1.0); // 亮面贴图可以是纯白色，或者根据需要采样 iChannel1
+    vec4 lightColor = vec4(1.0,0.2,0.5,1.0); // 明部には単色を使う。必要に応じて iChannel1 のサンプリングに置き換える
     
-    // 4. 线性插值混合 (对应 Unity 的 color 混合逻辑)
+    // 4. 線形補間で色を合成する（Unity の色合成処理に対応）
     // color = mainColor * (1.0 - lightRate) + lightColor * lightRate
     vec4 finalColor = mix(mainColor, lightColor, lightRate);
     
-    // 5. 应用颜色叠加
+    // 5. 色の乗算を適用する
     fragColor = finalColor * TINT_COLOR;
 }

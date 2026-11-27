@@ -9,9 +9,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
 {
     vec2 uv =(fragCoord-0.5*iResolution.xy)/iResolution.y;
     fragColor=vec4(1.0, 1.0, 1.0, 1.0);
-    //波动方程
-    //h=sin(k*d-ω*t),k是波的频率，ω是波的速度,ｈ是波的高度
-    //衰减Attenuation：1/d
+    // 波動方程式
+    // h=sin(k*d-ω*t)：k は波数、ω は角周波数、h は波の高さ
+    // 距離による減衰（Attenuation）：1/d
     float d=length(uv);
     float k=200.0;
     float w=20.0;

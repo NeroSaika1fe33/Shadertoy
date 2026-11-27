@@ -1,23 +1,23 @@
 vec2 getSequenceUV(vec2 uv, float linearVal, vec2 gridRes) {
-    // 1. 对应第一个 Wrap 36.0 和 Snap/Floor 逻辑
+    // 1. 最初の Wrap 36.0 と Snap/Floor の処理に対応する
     float totalFrames = gridRes.x * gridRes.y;
     float frameIndex = mod(floor(linearVal), totalFrames);
     
-    // 2. 计算当前帧所在的行(y)和列(x)
-    // 对应第一排节点计算 X
+    // 2. 現在のフレームの行 (y) と列 (x) を求める
+    // 上段のノードによる X の計算に対応する
     float col = mod(frameIndex, gridRes.x);
-    // 对应第二排节点计算 Y (注意 Multiply -1.0 逻辑)
+    // 下段のノードによる Y の計算に対応する（Multiply -1.0 に注意）
     float row = floor(frameIndex / gridRes.x);
     
-    // 3. 将原始 UV 缩放到单个格子的尺寸 (假设 Mapping 节点的 Scale 是 2.0，这里对应 1.0/gridRes)
-    // 如果你在 Blender 里 Scale 是 2，那这里就是 uv * 0.5
+    // 3. 元の UV を 1 セル分に縮小する（ここでは倍率を 1.0/gridRes とする）
+    // Blender 側の Scale が 2 なら、ここでは uv * 0.5 に相当する
     vec2 scaledUV = uv / gridRes;
     
-    // 4. 计算偏移量 (每格的大小是 1.0 / gridRes)
-    // y轴取负是为了从上往下换行，符合大多数序列帧图集标准
+    // 4. オフセットを求める（1 セルの大きさは 1.0 / gridRes）
+    // Y を負にすることで、上から下へ改行する一般的なフレーム配列に合わせる
     vec2 offset = vec2(col, -row) / gridRes;
     
-    // 5. 加上一个初始补偿（取决于贴图第一帧在左上还是左下，通常 Y 轴需要加一个 (gridRes.y-1)/gridRes）
+    // 5. 最初のフレームの位置に応じて補正する。通常 Y に (gridRes.y-1)/gridRes を加える
     offset.y += (gridRes.y - 1.0) / gridRes.y;
     
     return scaledUV + offset;
@@ -25,36 +25,36 @@ vec2 getSequenceUV(vec2 uv, float linearVal, vec2 gridRes) {
 
 void mainImage( out vec4 fragColor, in vec2 fragCoord )
 {
-    // --- 坐标初始化 ---
+    // --- 座標の初期化 ---
     vec2 uv = fragCoord/iResolution.xy;
     
-    // --- 模拟 0-255 的线性递增输入 (对应你最左边的紫色节点) ---
-    // 这里用 iTime 驱动，速度可以自行调节
+    // --- 0 ～ 255 の線形増加入力を再現する（左端の紫色ノードに対応）---
+    // ここでは iTime で駆動する。速度は任意に調整できる
     float speed = 15.0; 
     float linearInput = mod(iTime * speed, 256.0);
     
-    // --- 矢量计算部分：序列帧 UV 映射 ---
-    vec2 gridRes = vec2(6.0, 6.0); // 6x6 网格
+    // --- ベクトル計算：連番フレームの UV マッピング ---
+    vec2 gridRes = vec2(6.0, 6.0); // 6x6 のグリッド
     vec2 finalUV = getSequenceUV(uv, linearInput, gridRes);
     
-    // --- 纹理采样 (对应 图像纹理 节点) ---
-    // 请在 Shadertoy 的 iChannel0 中放入你的序列帧贴图
+    // --- テクスチャのサンプリング（画像テクスチャノードに対応）---
+    // Shadertoy の iChannel0 に連番フレームのテクスチャを設定する
     vec4 texColor = texture(iChannel0, finalUV);
     
-    // --- 材质逻辑部分 ---
+    // --- マテリアル処理 ---
     
-    // 1. 发光强度 (对应 组输入 节点)
+    // 1. 発光強度（グループ入力ノードに対応）
     float emissionStrength = 1.0; 
     
-    // 2. 自发光计算 (Emission = Color * Strength)
+    // 2. 自己発光の計算（Emission = Color * Strength）
     vec3 emission = texColor.rgb * emissionStrength;
     
-    // 3. 混合着色器 (Mix Shader)
-    // 逻辑：mix(透明BSDF, 自发光, Alpha系数)
-    // 透明在 Shader 里通常表现为黑色(0,0,0)或者是让背景透过
+    // 3. シェーダーの混合（Mix Shader）
+    // 処理：mix（透過 BSDF, 自己発光, アルファ係数）
+    // シェーダーでは透過を黒 (0,0,0) または背景の透過として表現する
     vec3 finalRGB = mix(vec3(0.05), emission, texColor.a);
     
-    // --- 最终输出 (对应 材质输出 节点) ---
-    // 如果背景需要透明，Alpha 通道很重要
+    // --- 最終出力（マテリアル出力ノードに対応）---
+    // 背景を透過させる場合はアルファチャンネルを使用する
     fragColor = vec4(finalRGB, texColor.a);
 }

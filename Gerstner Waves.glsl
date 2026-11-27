@@ -1,38 +1,38 @@
 //Generate by gemini
-// 单个 Gerstner 波函数
-// p: 原始位置, amplitude: 振幅, dir: 方向, steepness: 陡峭度, freq: 频率
+// 単一の Gerstner 波を計算する
+// p: 元の位置、amplitude: 振幅、dir: 方向、steepness: 急峻度、freq: 周波数
 vec3 gerstner(vec2 p, float amplitude, vec2 dir, float steepness, float freq, float speed) {
     float phase = dot(dir, p) * freq + iTime * speed;
     float cosP = cos(phase);
     float sinP = sin(phase);
     
-    // Q 是陡峭度归一化处理
+    // Q は急峻度を正規化する係数
     float Q = steepness / (amplitude * freq);
     
     return vec3(
-        Q * amplitude * dir.x * cosP, // X 轴偏移
-        Q * amplitude * dir.y * cosP, // Y 轴偏移
-        amplitude * sinP              // Z 轴高度
+        Q * amplitude * dir.x * cosP, // X 軸方向の変位
+        Q * amplitude * dir.y * cosP, // Y 軸方向の変位
+        amplitude * sinP              // Z 軸方向の高さ
     );
 }
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 uv = (fragCoord - 0.5 * iResolution.xy) / iResolution.y;
     
-    // 叠加三个不同方向的波
+    // 方向の異なる 3 つの波を重ね合わせる
     vec3 waveRes = vec3(0.0);
     waveRes += gerstner(uv, 0.08, vec2(1.0, 0.0), 0.5, 10.0, 2.5);
     waveRes += gerstner(uv, 0.05, vec2(0.7, 0.7), 0.3, 15.0, 3.0);
     waveRes += gerstner(uv, 0.03, vec2(0.0, 1.0), 0.2, 20.0, 1.5);
     
-    // 在 2D 俯视图中，我们可以用 X/Y 的位移来偏移 UV 采样，模拟折射
+    // 2D の俯瞰表示では、X/Y の変位で UV をずらして屈折を表現する
     vec2 distortedUV = uv + waveRes.xy * 0.5;
     
-    // 利用高度 Z 来计算光照
+    // 高さ Z を使ってライティングを計算する
     float h = waveRes.z;
     vec3 col = mix(vec3(0.01, 0.1, 0.2), vec3(0.1, 0.6, 0.8), h * 5.0 + 0.5);
     
-    // 模拟高光
+    // ハイライトを表現する
     float spec = pow(max(h * 5.0 + 0.5, 0.0), 15.0);
     col += spec * 0.4;
 
