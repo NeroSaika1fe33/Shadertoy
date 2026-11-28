@@ -1,7 +1,7 @@
 # Shadertoy
 
-シェーダー作品
-制作期間：長期
+シェーダー作品  
+制作期間：長期  
 GLSL を使ったシェーダーの学習・実験集です。数式や座標変換を少しずつ変えながら、模様、発光、水面、音楽に反応する映像などを試しています。
 
 ## 主なテーマ
@@ -52,6 +52,6 @@ VS Code の **ShaderStudio** 拡張機能を使用します。`.glsl` ファイ�
 - `WaveEquation4/WaveEquation4.glsl`：ファイル冒頭に記載した [Shadertoy の公開作品](https://www.shadertoy.com/view/4fSGRc)。
 - [DigitalBrain.glsl](DigitalBrain/DigitalBrain.glsl)：ファイル冒頭に `by srtuss, 2013` と記載されたコード。
 
-`LaneAndMusic.glsl` などにも、関数ごとの作者・参照先・ライセンスの記載があります。元のコメントと各コードの利用条件を保持しています。入力に使用する画像や音声には、それぞれの利用条件が適用されます。
+`LaneAndMusic.glsl` などにも、関数ごとの作者・参照先・ライセンスの記載があります。元のコメントと各コードの利用条件を保持しています。入力に使用する画像や音声には、それぞれの利用条件が適用されます。  
 
 シェーダーのプレイ動画：https://drive.google.com/drive/folders/1MzRhUIi6pN73qixBJIsg1F-Pj-CGPb15?usp=drive_link
