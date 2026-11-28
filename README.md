@@ -10,7 +10,6 @@ GLSL を使ったシェーダーの学習・実験集です。数式や座標変
 | --- | --- | --- |
 | ノイズと模様 | Voronoi ノイズによるセル状の模様や水面風の表現 | [VoronoiNoise.glsl](VoronoiNoise/VoronoiNoise.glsl) |
 | 水面と波紋 | Buffer に状態を保存し、マウス入力と周囲の値から波を更新する | [BufferA.glsl](WaveEquation4/BufferA.glsl)、[描画処理](WaveEquation4/WaveEquation4.glsl) |
-| 音楽の可視化 | 音声テクスチャを読み取り、周波数ごとの強さをバーで表示する | [musicShader.glsl](musicShader.glsl) |
 | 光の表現 | 法線、光の方向、視線から拡散反射と鏡面反射を計算する | [BlinnPhong.glsl](BlinnPhong/BlinnPhong.glsl) |
 | 座標変換と投影 | 立方体の頂点を回転・拡大縮小し、透視投影して輪郭線を描く | [3DbyRasterize.glsl](3DbyRasterize.glsl) |
 | レイと形状の交差 | 視線と箱の交差を求め、立体を表示する | [3DbyRayTrace.glsl](3DbyRayTrace.glsl) |
