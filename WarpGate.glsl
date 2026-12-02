@@ -1,5 +1,3 @@
-// sounds from @JennySchub, ty :D !!
-
 // sphere warp... sphwarp
 // p.z is modulated
 
